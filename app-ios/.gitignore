@@ -1,0 +1,3 @@
+*.xcodeproj
+HTMSWMS/Info.plist
+build/

@@ -1,0 +1,67 @@
+# Dự án Xcode sinh từ tệp này: cd app-ios && xcodegen. Không đưa .xcodeproj vào kho mã.
+name: HTMSWMS
+options:
+  bundleIdPrefix: vn.htmsolutions
+  deploymentTarget: { iOS: "16.0" }
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.8.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    # Địa chỉ WMS mà app mở. Đổi lúc dựng: xcodebuild ... MAY_CHU=ten-mien-khac
+    MAY_CHU: wms.vi-du.vn
+targets:
+  HTMSWMS:
+    type: application
+    platform: iOS
+    sources:
+      - HTMSWMS
+      # Phần nối trang WMS với app dùng chung với bản Android, sửa một chỗ thì hai app cùng đổi
+      - path: ../app-android/app/src/main/assets
+        name: DungChung
+        buildPhase: resources
+        includes: [cau-noi.js, cham-quet.js, sinh-trac.js, che-do.js]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: vn.htmsolutions.wms
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: ""
+    info:
+      path: HTMSWMS/Info.plist
+      properties:
+        CFBundleDisplayName: HTMS WMS
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: vi
+        CFBundleLocalizations: [vi, en]
+        MayChu: $(MAY_CHU)
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Chinh
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).CuaSo
+        UILaunchScreen: { UIColorName: Navy }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        # File tải về nằm ở app Tệp, thư mục HTMS WMS
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: HTMS WMS dùng camera để quét mã trên hàng, phiếu, căn cước và chụp ảnh hàng, chứng từ, biển số xe.
+        NSFaceIDUsageDescription: HTMS WMS dùng Face ID để bạn đăng nhập mà không phải gõ mật khẩu, và để mở lại app khi để quá 10 giờ.
+        NSPhotoLibraryAddUsageDescription: HTMS WMS chỉ lưu ảnh vào thư viện khi bạn chọn Lưu hình ảnh trong bảng chia sẻ.
+  KiemThu:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [KiemThu]
+    dependencies: [{ target: HTMSWMS }]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: vn.htmsolutions.wms.kiemthu
+schemes:
+  HTMSWMS:
+    build: { targets: { HTMSWMS: all, KiemThu: [test] } }
+    test: { targets: [KiemThu] }
