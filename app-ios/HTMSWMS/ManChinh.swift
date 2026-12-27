@@ -251,8 +251,12 @@ extension ManChinh: WKUIDelegate {
 
     /// Trang xin camera để quét mã: chỉ cho đúng WMS, chỉ camera. Lần đầu app nói camera dùng làm gì rồi iPhone mới hỏi.
     /// Apple yêu cầu màn giải thích chỉ có một nút dẫn tới hộp hỏi quyền, nên không có nút Để sau như bản Android.
-    func webView(_ v: WKWebView, requestMediaCapturePermissionFor o: WKSecurityOrigin, initiatedByFrame f: WKFrameInfo, type t: WKMediaCaptureType) async -> WKPermissionDecision {
-        guard v == web, t == .camera, o.protocol == "https", o.host == May.mayChu else { return .deny }
+    func webView(_ v: WKWebView, requestMediaCapturePermissionFor o: WKSecurityOrigin, initiatedByFrame f: WKFrameInfo, type t: WKMediaCaptureType, decisionHandler tra: @escaping @MainActor (WKPermissionDecision) -> Void) {
+        guard v == web, t == .camera, o.protocol == "https", o.host == May.mayChu else { tra(.deny); return }
+        Task { tra(await hoiCamera()) }
+    }
+
+    private func hoiCamera() async -> WKPermissionDecision {
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized: return .grant
         case .notDetermined:
